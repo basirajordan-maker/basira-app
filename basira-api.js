@@ -23,11 +23,13 @@
 const BasiraAPI = (() => {
   let sb = null;          // Supabase client
   let ctx = null;         // سياق الجلسة (my_context)
+  let baseUrl = '';       // رابط المشروع — للـ Edge Functions
 
   /* ---------- تهيئة ---------- */
   function init(projectUrl, anonKey) {
     if (!projectUrl || !anonKey) throw new Error('BASIRA_INIT_MISSING_KEYS');
     sb = supabase.createClient(projectUrl, anonKey);
+    baseUrl = String(projectUrl).replace(/\/+$/, '');
     return true;
   }
 
@@ -380,6 +382,21 @@ const BasiraAPI = (() => {
         .select().single();
       if (error) throw new Error(error.message);
       return data;
+    },
+
+    /* رد الموظف للزبون: send-reply بيبعته على ماسنجر/إنستغرام وبعدها بيحفظه.
+       قبل 6-12-2026 كان الرد ينحفظ بس (addMessage) وما يوصل للزبون. */
+    async sendReply(conversationId, text) {
+      const { data } = await client().auth.getSession();
+      const token = data.session ? data.session.access_token : '';
+      const res = await fetch(baseUrl + '/functions/v1/send-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ conversation_id: conversationId, text })
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.ok) throw new Error(out.message || out.error || ('HTTP ' + res.status));
+      return out;
     },
 
     async addMessage(conversationId, { sender, content, msgType = 'text' }) {

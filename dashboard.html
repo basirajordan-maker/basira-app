@@ -1842,7 +1842,8 @@ async function sendReply() {
   if (!text || !activeConvId) return;
   input.value = '';
   try {
-    await BasiraAPI.conversations.addMessage(activeConvId, { sender: 'human', content: text });
+    const out = await BasiraAPI.conversations.sendReply(activeConvId, text);
+    if (out.saved === false) showErr(out.message);
     const msgs = await BasiraAPI.conversations.messages(activeConvId);
     renderMessages(msgs);
     /* حدّث وقت آخر رسالة بالقائمة */
