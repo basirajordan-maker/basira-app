@@ -222,7 +222,7 @@ async function exchangeCode(code) {
   try {
     const res = await fetch(OAUTH_FN, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SUPABASE_ANON },
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (await BasiraAPI.auth.accessToken() || '') },
       body: JSON.stringify({ code, merchant_id: merchantId, redirect_uri: REDIRECT_URI })
     });
     const data = await res.json();

@@ -114,6 +114,13 @@ const BasiraAPI = (() => {
       const { data } = await client().auth.getSession();
       if (data.session) { await auth.loadContext(); return ctx; }
       return null;
+    },
+
+    /* توكن جلسة المستخدم الحالي — للـ Edge Functions اللي لازم تعرف مين الطالب
+       (مثلاً oauth-connect بيتأكد إنك عضو بالتاجر قبل ما يربط صفحة). */
+    async accessToken() {
+      const { data } = await client().auth.getSession();
+      return data.session ? data.session.access_token : null;
     }
   };
 

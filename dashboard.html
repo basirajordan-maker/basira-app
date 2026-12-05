@@ -2036,7 +2036,7 @@ async function handleFbReturn() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + (window.__BASIRA_ANON || '')
+        'Authorization': 'Bearer ' + (await BasiraAPI.auth.accessToken() || '')
       },
       body: JSON.stringify({ code, merchant_id: merchantId, redirect_uri: REDIRECT_URI_DASH })
     });
