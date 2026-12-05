@@ -8,9 +8,9 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --deep: #1a0a2e;
-  --purple: #4a1c6b;
-  --rose: #c44b7a;
+  --deep: #0b1628;
+  --purple: #1c3557;
+  --rose: #2f5a8a;
   --gold: #f4d03f;
   --text-dim: rgba(255,255,255,0.6);
   --field-bg: rgba(255,255,255,0.07);
@@ -46,7 +46,7 @@ body {
 
 .aurora-bg {
   position: fixed; inset: 0; z-index: 0;
-  background: linear-gradient(-45deg, #1a0a2e, #2d1b4e, #4a1c6b, #8b2d6e, #c44b7a, #6b2d5e, #4a1c6b, #1a0a2e);
+  background: linear-gradient(-45deg, #0b1628, #12233d, #1c3557, #18304f, #1f3d63, #152a47, #1c3557, #0b1628);
   background-size: 400% 400%;
   animation: aurora-shift 15s ease infinite;
 }
@@ -54,7 +54,7 @@ body {
 .card {
   position: relative; z-index: 1;
   width: 100%; max-width: 420px;
-  background: rgba(26,10,46,0.75);
+  background: rgba(11,22,40,0.75);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(244,208,63,0.2);
   border-radius: 20px;
@@ -97,7 +97,7 @@ body {
   color: #fff; font-family: inherit; font-size: 15px; font-weight: 700;
   cursor: pointer; transition: all 0.2s;
 }
-.btn-main:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(74,28,107,0.5); }
+.btn-main:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(28,53,87,0.5); }
 .btn-main:disabled { opacity: 0.5; cursor: wait; transform: none; }
 
 .msg {
@@ -124,12 +124,12 @@ body {
       <svg viewBox="0 0 120 120" width="76" height="76" fill="none">
         <ellipse cx="60" cy="60" rx="55" ry="35" stroke="#f4d03f" stroke-width="3" fill="rgba(244,208,63,0.08)" />
         <circle cx="60" cy="60" r="22" fill="url(#irisGrad)" />
-        <circle cx="60" cy="60" r="10" fill="#1a0a2e" />
+        <circle cx="60" cy="60" r="10" fill="#0b1628" />
         <circle cx="52" cy="52" r="4" fill="#fff" opacity="0.8" />
         <defs>
           <radialGradient id="irisGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#4a1c6b" />
-            <stop offset="50%" stop-color="#c44b7a" />
+            <stop offset="0%" stop-color="#1c3557" />
+            <stop offset="50%" stop-color="#2f5a8a" />
             <stop offset="100%" stop-color="#f4d03f" />
           </radialGradient>
         </defs>

@@ -434,7 +434,7 @@
     b.textContent = lang === 'en' ? 'عربي' : 'English';
     b.setAttribute('aria-label', lang === 'en' ? 'Arabic' : 'English');
     b.style.cssText = 'position:fixed;bottom:16px;' + (lang === 'en' ? 'right' : 'left') + ':16px;z-index:99999;' +
-      'padding:7px 14px;border-radius:999px;border:1px solid rgba(201,162,39,.6);background:rgba(20,16,32,.85);' +
+      'padding:7px 14px;border-radius:999px;border:1px solid rgba(201,162,39,.6);background:rgba(11,22,40,.85);' +
       'color:#e8c766;font:600 13px system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)';
     b.onclick = function () {
       var next = lang === 'en' ? 'ar' : 'en';
