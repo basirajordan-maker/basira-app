@@ -8,14 +8,14 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --deep: #050505;
-  --panel: #141414;
-  --panel2: #1c1c1c;
+  --deep: #0A0B0F;
+  --panel: #14161D;
+  --panel2: #181A22;
   --border: rgba(255,255,255,0.09);
-  --border-gold: rgba(244,208,63,0.25);
-  --purple: #262626;
-  --rose: #3a3a3a;
-  --gold: #f4d03f;
+  --border-gold: rgba(129,140,248,0.25);
+  --purple: #4F46E5;
+  --rose: #6366F1;
+  --gold: #818CF8;
   --text: #ffffff;
   --dim: rgba(255,255,255,0.6);
   --dim2: rgba(255,255,255,0.38);
@@ -118,7 +118,7 @@ body {
   cursor: pointer; text-align: right; transition: all 0.15s;
 }
 .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
-.nav-item.active { background: linear-gradient(135deg, rgba(38,38,38,0.55), rgba(58,58,58,0.3)); color: var(--text); }
+.nav-item.active { background: linear-gradient(135deg, rgba(79,70,229,0.55), rgba(99,102,241,0.3)); color: var(--text); }
 .nav-item .soon { margin-inline-start: auto; font-size: 9px; color: var(--dim2); background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 20px; }
 
 .side-foot { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; }
@@ -158,7 +158,7 @@ body {
 
 /* ===== بطاقة ترحيب ===== */
 .welcome {
-  background: linear-gradient(135deg, rgba(38,38,38,0.4), rgba(58,58,58,0.15));
+  background: linear-gradient(135deg, rgba(79,70,229,0.4), rgba(99,102,241,0.15));
   border: 1px solid var(--border-gold);
   border-radius: 16px; padding: 22px; margin-bottom: 22px;
 }
@@ -285,9 +285,9 @@ body {
   transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
 }
 .ord-tab:hover { color: var(--text); border-color: var(--border-gold); }
-.ord-tab.active { background: linear-gradient(135deg, rgba(38,38,38,0.55), rgba(58,58,58,0.3)); color: var(--text); border-color: var(--border-gold); }
+.ord-tab.active { background: linear-gradient(135deg, rgba(79,70,229,0.55), rgba(99,102,241,0.3)); color: var(--text); border-color: var(--border-gold); }
 .ot-n { font-size: 10.5px; background: rgba(255,255,255,0.08); padding: 1px 7px; border-radius: 20px; color: var(--dim2); }
-.ord-tab.active .ot-n { background: var(--gold); color: #0a0a0a; }
+.ord-tab.active .ot-n { background: var(--gold); color: #0E0F14; }
 
 .ord-list { display: flex; flex-direction: column; gap: 10px; }
 .ord-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
@@ -297,7 +297,7 @@ body {
 .ord-badge { font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 20px; }
 .os-new { color: #85b7eb; background: rgba(109,155,214,0.14); }
 .os-confirmed { color: #cfa8f5; background: rgba(155,109,214,0.16); }
-.os-delivering { color: var(--gold); background: rgba(244,208,63,0.13); }
+.os-delivering { color: var(--gold); background: rgba(129,140,248,0.13); }
 .os-done { color: var(--green); background: rgba(79,199,155,0.13); }
 .os-canceled { color: var(--red); background: rgba(224,107,122,0.13); }
 .os-rejected { color: #f0997b; background: rgba(216,90,48,0.14); }
@@ -330,7 +330,7 @@ body {
 .ci-time { font-size: 10.5px; color: var(--dim2); }
 .ci-status { font-size: 9.5px; font-weight: 700; padding: 1px 8px; border-radius: 20px; }
 .cs-open { color: var(--green); background: rgba(79,199,155,0.14); }
-.cs-needs_human { color: var(--gold); background: rgba(244,208,63,0.14); }
+.cs-needs_human { color: var(--gold); background: rgba(129,140,248,0.14); }
 .cs-closed { color: var(--dim2); background: rgba(255,255,255,0.06); }
 
 .conv-main { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
@@ -339,7 +339,7 @@ body {
 .conv-msgs { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; }
 .msg-bubble { max-width: 72%; padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.6; position: relative; }
 .msg-customer { align-self: flex-start; background: var(--panel2); border: 1px solid var(--border); border-bottom-inline-start-radius: 4px; }
-.msg-ai { align-self: flex-end; background: linear-gradient(135deg, rgba(38,38,38,0.5), rgba(58,58,58,0.35)); border-bottom-inline-end-radius: 4px; }
+.msg-ai { align-self: flex-end; background: linear-gradient(135deg, rgba(79,70,229,0.5), rgba(99,102,241,0.35)); border-bottom-inline-end-radius: 4px; }
 .msg-human { align-self: flex-end; background: rgba(79,199,155,0.16); border: 1px solid rgba(79,199,155,0.3); border-bottom-inline-end-radius: 4px; }
 .msg-meta { font-size: 9.5px; color: var(--dim2); margin-top: 4px; }
 .msg-sender-tag { font-size: 9px; font-weight: 700; opacity: 0.7; }
@@ -418,7 +418,7 @@ body.light .conv-reply button { background: #17181a; }
 .agent-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
 .agent-card.off { opacity: 0.6; }
 .ag-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-.ag-icon { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, rgba(38,38,38,0.5), rgba(58,58,58,0.3)); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.ag-icon { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, rgba(79,70,229,0.5), rgba(99,102,241,0.3)); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
 body.light .ag-icon { background: #f1f2f4; }
 .ag-name { font-weight: 800; font-size: 15px; }
 .ag-role { font-size: 11.5px; color: var(--gold); margin-top: 2px; }
@@ -514,9 +514,9 @@ body.light .ag-icon { background: #f1f2f4; }
 <!-- شاشة التحميل -->
 <div id="loader">
   <svg viewBox="0 0 120 120" width="64" height="64" fill="none">
-    <ellipse cx="60" cy="60" rx="55" ry="35" stroke="#f4d03f" stroke-width="3" fill="rgba(244,208,63,0.08)" />
-    <circle cx="60" cy="60" r="22" fill="#3a3a3a" />
-    <circle cx="60" cy="60" r="10" fill="#0a0a0a" />
+    <ellipse cx="60" cy="60" rx="55" ry="35" stroke="#818CF8" stroke-width="3" fill="rgba(129,140,248,0.08)" />
+    <circle cx="60" cy="60" r="22" fill="#6366F1" />
+    <circle cx="60" cy="60" r="10" fill="#0E0F14" />
   </svg>
   <div class="t">جارٍ تحميل بصيرة...</div>
 </div>
@@ -528,9 +528,9 @@ body.light .ag-icon { background: #f1f2f4; }
   <aside class="sidebar">
     <div class="brand">
       <svg viewBox="0 0 120 120" width="34" height="34" fill="none">
-        <ellipse cx="60" cy="60" rx="55" ry="35" stroke="#f4d03f" stroke-width="4" fill="rgba(244,208,63,0.08)" />
-        <circle cx="60" cy="60" r="22" fill="#3a3a3a" />
-        <circle cx="60" cy="60" r="10" fill="#0a0a0a" />
+        <ellipse cx="60" cy="60" rx="55" ry="35" stroke="#818CF8" stroke-width="4" fill="rgba(129,140,248,0.08)" />
+        <circle cx="60" cy="60" r="22" fill="#6366F1" />
+        <circle cx="60" cy="60" r="10" fill="#0E0F14" />
       </svg>
       <div>
         <div class="name">بصيرة</div>
@@ -1090,7 +1090,7 @@ const COLOR_PALETTE = [
   /* أخضر وتركواز */
   ['#40E0D0','تركواز'], ['#20B2AA','أخضر بحري'], ['#90EE90','أخضر فاتح'], ['#228B22','أخضر'], ['#006400','أخضر غامق'], ['#556B2F','زيتي'],
   /* أصفر وذهبي */
-  ['#FFFACD','ليموني فاتح'], ['#F4D03F','أصفر'], ['#FFD700','ذهبي'], ['#DAA520','خردلي'], ['#FF8C00','برتقالي'], ['#CC5500','برتقالي محروق'],
+  ['#FFFACD','ليموني فاتح'], ['#818CF8','أصفر'], ['#FFD700','ذهبي'], ['#DAA520','خردلي'], ['#FF8C00','برتقالي'], ['#CC5500','برتقالي محروق'],
   /* أحمر */
   ['#FFB6B6','أحمر فاتح'], ['#FF6347','مرجاني'], ['#C0392B','أحمر'], ['#A52A2A','قرميدي'], ['#8B0000','خمري'], ['#5C0A14','عنابي'],
   /* وردي */
