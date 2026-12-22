@@ -197,7 +197,7 @@
 
     /* ---------- conversations ---------- */
     'المحادثات': 'Conversations',
-    'محادثات عملائك · حالياً الرد يدوي · قريباً بصيرة ترد تلقائياً': 'Your customers’ conversations · Basira replies automatically, and you can reply by hand',
+    'محادثات عملائك · بصيرة بترد تلقائياً، وبتقدر ترد بإيدك': 'Your customers’ conversations · Basira replies automatically, and you can reply by hand',
     '💬 اختر محادثة من القائمة لعرض الرسائل': '💬 Choose a conversation to see its messages',
     'مفتوحة': 'Open',
     'تحتاج رد': 'Needs reply',
@@ -360,6 +360,7 @@
     [/^تعذّر تحميل القنوات: (.*)$/, 'Could not load channels: $1'],
     [/^تعذّر تحميل الأرقام: (.*)$/, 'Could not load the numbers: $1'],
     [/^تعذّر تحميل الرسائل: (.*)$/, 'Could not load messages: $1'],
+    [/^التحديث التلقائي واقف: (.*)$/, 'Live updates stopped: $1'],
     [/^تعذّر تحميل المعلومات: (.*)$/, 'Could not load the info: $1'],
     [/^تعذّر التحميل: (.*)$/, 'Could not load: $1'],
     [/^تعذّر رفع الصورة: (.*)$/, 'Could not upload the photo: $1'],

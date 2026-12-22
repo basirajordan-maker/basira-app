@@ -700,7 +700,7 @@ body.light .ag-icon { background: #f1f2f4; }
       </div>
     </div>
     <section id="view-conversations" style="display:none">
-      <div class="head"><h1>المحادثات</h1><div class="sub">محادثات عملائك · حالياً الرد يدوي · قريباً بصيرة ترد تلقائياً</div></div>
+      <div class="head"><h1>المحادثات</h1><div class="sub">محادثات عملائك · بصيرة بترد تلقائياً، وبتقدر ترد بإيدك</div></div>
       <div class="conv-layout">
         <div class="conv-list" id="convList"><div class="conv-empty">جارٍ التحميل...</div></div>
         <div class="conv-main" id="convMain">
@@ -1764,11 +1764,15 @@ const CSTATUS = {
 let convCache = [];
 let activeConvId = null;
 let convLoaded = false;
+let openMsgs = [];       /* رسائل المحادثة المعروضة */
+let openMsgsOf = null;   /* لأي محادثة هالرسائل */
+let convSince = null;    /* أحدث last_msg_at إجا من القاعدة، مش من ساعة الجهاز */
 
 async function loadConversations() {
   const list = document.getElementById('convList');
   try {
     convCache = await BasiraAPI.conversations.list();
+    convSince = newestTime(convCache, 'last_msg_at', null);
     renderConvList();
     document.getElementById('kpiConvs').textContent = convCache.length;
     convLoaded = true;
@@ -1814,14 +1818,19 @@ async function openConversation(convId) {
 
   try {
     const msgs = await BasiraAPI.conversations.messages(convId);
+    if (activeConvId !== convId) return; /* فتح محادثة ثانية قبل ما توصل رسائل هاي */
     renderMessages(msgs);
   } catch (e) {
+    if (activeConvId !== convId) return;
     document.getElementById('convMsgs').innerHTML = '<div class="conv-empty">تعذّر تحميل الرسائل: ' + e.message + '</div>';
   }
 }
 
-function renderMessages(msgs) {
+function renderMessages(msgs, keepPlace = false) {
   const box = document.getElementById('convMsgs');
+  const top = box.scrollTop;
+  openMsgs = msgs;
+  openMsgsOf = activeConvId;
   if (!msgs.length) {
     box.innerHTML = '<div class="conv-empty">ما في رسائل بعد</div>';
     return;
@@ -1833,7 +1842,7 @@ function renderMessages(msgs) {
     return '<div class="msg-bubble ' + cls + '">' + esc(m.content || '') +
       '<div class="msg-meta"><span class="msg-sender-tag">' + (tag[m.sender] || '') + '</span> · ' + t + '</div></div>';
   }).join('');
-  box.scrollTop = box.scrollHeight;
+  box.scrollTop = keepPlace ? top : box.scrollHeight;
 }
 
 async function sendReply() {
@@ -1855,7 +1864,70 @@ async function sendReply() {
   }
 }
 
-document.querySelector('[data-view=conversations]').addEventListener('click', () => { if (!convLoaded) loadConversations(); });
+document.querySelector('[data-view=conversations]').addEventListener('click', () => { if (!convLoaded) loadConversations(); else refreshConversations(); });
+
+/* ---------- التحديث التلقائي ----------
+   كل 5 ثواني بنسأل عن الجديد بس، وبس لما صفحة المحادثات مفتوحة والتبويب ظاهر.
+   بنرجع 10 ثواني لورا بكل سؤال، عشان ما تضيع رسالة انحفظت متأخرة، والمكرّر بينشال بالـ id. */
+const LIVE_EVERY_MS = 5000;
+const LIVE_OVERLAP_MS = 10000;
+let liveBusy = false;
+let liveFails = 0;
+
+function newestTime(rows, key, prev) {
+  return rows.reduce((a, r) => (!a || new Date(r[key]) > new Date(a)) ? r[key] : a, prev);
+}
+function liveFrom(time) {
+  return time ? new Date(new Date(time).getTime() - LIVE_OVERLAP_MS).toISOString() : null;
+}
+
+function mergeConversations(rows) {
+  convSince = newestTime(rows, 'last_msg_at', convSince);
+  let changed = false;
+  rows.forEach(r => {
+    const i = convCache.findIndex(c => c.id === r.id);
+    if (i < 0) { convCache.push(r); changed = true; }
+    else if (JSON.stringify(convCache[i]) !== JSON.stringify(r)) { convCache[i] = r; changed = true; }
+  });
+  if (!changed) return;
+  convCache.sort((a, b) => new Date(b.last_msg_at) - new Date(a.last_msg_at));
+  renderConvList();
+  document.getElementById('kpiConvs').textContent = convCache.length;
+}
+
+function mergeMessages(rows) {
+  const known = new Set(openMsgs.map(m => m.id));
+  const fresh = rows.filter(m => !known.has(m.id));
+  if (!fresh.length) return;
+  /* إذا طالع لفوق يقرا رسائل قديمة، ما بننزّله غصب عنه */
+  const box = document.getElementById('convMsgs');
+  const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const all = openMsgs.concat(fresh).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  renderMessages(all, !atEnd);
+}
+
+async function refreshConversations() {
+  const open = document.getElementById('view-conversations').style.display !== 'none';
+  if (!convLoaded || !open || document.hidden || liveBusy) return;
+  liveBusy = true;
+  const convId = openMsgsOf === activeConvId ? activeConvId : null;
+  try {
+    const [rows, msgs] = await Promise.all([
+      BasiraAPI.conversations.list(null, liveFrom(convSince)),
+      convId ? BasiraAPI.conversations.messages(convId, liveFrom(newestTime(openMsgs, 'created_at', null))) : []
+    ]);
+    mergeConversations(rows);
+    if (convId && convId === activeConvId && convId === openMsgsOf) mergeMessages(msgs);
+    if (liveFails >= 3) document.getElementById('errBox').classList.remove('show');
+    liveFails = 0;
+  } catch (e) {
+    if (++liveFails === 3) showErr('التحديث التلقائي واقف: ' + e.message);
+  } finally {
+    liveBusy = false;
+  }
+}
+setInterval(refreshConversations, LIVE_EVERY_MS);
+document.addEventListener('visibilitychange', refreshConversations);
 
 /* ============================================================
    قسم الإعدادات — القنوات (self-service)

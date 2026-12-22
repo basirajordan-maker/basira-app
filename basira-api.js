@@ -352,25 +352,29 @@ const BasiraAPI = (() => {
      CONVERSATIONS — المحادثات والرسائل (ذاكرة بصيرة)
      ============================================================ */
   const conversations = {
-    async list(status = null) {
+    /* since: وقت من القاعدة. إذا انعطى بنجيب بس اللي تحرّك من وقتها (للتحديث التلقائي) */
+    async list(status = null, since = null) {
       let q = client()
         .from('conversations')
         .select('*, customers(name, social_id, channel_type)')
         .eq('merchant_id', requireMerchant())
         .order('last_msg_at', { ascending: false });
       if (status) q = q.eq('status', status);
+      if (since) q = q.gte('last_msg_at', since);
       const { data, error } = await q;
       if (error) throw new Error(error.message);
       return data;
     },
 
-    async messages(conversationId) {
-      const { data, error } = await client()
+    async messages(conversationId, since = null) {
+      let q = client()
         .from('messages')
         .select('*')
         .eq('conversation_id', conversationId)
         .eq('merchant_id', requireMerchant())
         .order('created_at', { ascending: true });
+      if (since) q = q.gte('created_at', since);
+      const { data, error } = await q;
       if (error) throw new Error(error.message);
       return data;
     },
