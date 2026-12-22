@@ -52,6 +52,26 @@ const BasiraAPI = (() => {
     return ctx.membership.merchant_id;
   }
 
+  /* إنستغرام بيقبل JPG وPNG بس، وأي نوع ثاني بيرفضه وقت الإرسال والزبون ما بتوصله الصورة.
+     بنفحص محتوى الملف مش اسمه: .jfif هو JPG باسم ثاني، وصور كثير من النت اسمها .jpg وهي webp */
+  async function sendableImage(file) {
+    const b = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    if (b[0] === 0xFF && b[1] === 0xD8) return { ext: 'jpg', blob: file.slice(0, file.size, 'image/jpeg') };
+    if (b[0] === 0x89 && b[1] === 0x50) return { ext: 'png', blob: file.slice(0, file.size, 'image/png') };
+    let bmp;
+    try { bmp = await createImageBitmap(file); }
+    catch (_) { throw new Error('هالملف ما بينفتح كصورة. جرّب JPG أو PNG'); }
+    const k = Math.min(1, 2048 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(bmp.width * k);
+    cv.height = Math.round(bmp.height * k);
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff';                     // JPG ما فيه شفاف، فبيصير أبيض مش أسود
+    g.fillRect(0, 0, cv.width, cv.height);
+    g.drawImage(bmp, 0, 0, cv.width, cv.height);
+    return { ext: 'jpg', blob: await new Promise(done => cv.toBlob(done, 'image/jpeg', 0.9)) };
+  }
+
   /* ============================================================
      AUTH — الدخول، التسجيل، الجلسة
      ============================================================ */
@@ -134,9 +154,9 @@ const BasiraAPI = (() => {
     /* رفع صورة منتج لتخزين Supabase — يرجع الرابط العام */
     async uploadImage(file) {
       const merchantId = requireMerchant();
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const { ext, blob } = await sendableImage(file);
       const path = merchantId + '/' + Date.now() + '.' + ext;
-      const { error } = await client().storage.from('product-images').upload(path, file, { upsert: false });
+      const { error } = await client().storage.from('product-images').upload(path, blob, { upsert: false });
       if (error) throw new Error(error.message);
       const { data } = client().storage.from('product-images').getPublicUrl(path);
       return data.publicUrl;
@@ -373,7 +393,8 @@ const BasiraAPI = (() => {
         .eq('conversation_id', conversationId)
         .eq('merchant_id', requireMerchant())
         .order('created_at', { ascending: true });
-      if (since) q = q.gte('created_at', since);
+      /* الرسالة المسحوبة بتتغيّر بمحلها ووقتها قديم، فبنجيب المسحوبات مع الجديد */
+      if (since) q = q.or('created_at.gte."' + since + '",msg_type.eq.unsent');
       const { data, error } = await q;
       if (error) throw new Error(error.message);
       return data;
@@ -414,6 +435,19 @@ const BasiraAPI = (() => {
         .update({ last_msg_at: new Date().toISOString() })
         .eq('id', conversationId).eq('merchant_id', merchantId);
       return data;
+    },
+
+    /* حذف من بصيرة بس. الرسالة بتضل بمحادثة الزبون على إنستغرام/ماسنجر */
+    async deleteMessage(messageId) {
+      const { data, error } = await client()
+        .from('messages')
+        .delete()
+        .eq('id', messageId)
+        .eq('merchant_id', requireMerchant())
+        .select('id');
+      if (error) throw new Error(error.message);
+      if (!data.length) throw new Error('ما انحذفت الرسالة');
+      return true;
     },
 
     async setStatus(conversationId, status) {

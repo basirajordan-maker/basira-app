@@ -342,7 +342,13 @@ body {
 .msg-ai { align-self: flex-end; background: linear-gradient(135deg, rgba(79,70,229,0.5), rgba(99,102,241,0.35)); border-bottom-inline-end-radius: 4px; }
 .msg-human { align-self: flex-end; background: rgba(79,199,155,0.16); border: 1px solid rgba(79,199,155,0.3); border-bottom-inline-end-radius: 4px; }
 .msg-meta { font-size: 9.5px; color: var(--dim2); margin-top: 4px; }
+.msg-img { display: block; width: 150px; height: 200px; object-fit: cover; border-radius: 10px; }
 .msg-sender-tag { font-size: 9px; font-weight: 700; opacity: 0.7; }
+.msg-gone { opacity: 0.65; font-style: italic; }
+.msg-link { color: inherit; font-weight: 700; }
+.msg-del { border: none; background: none; padding: 0 4px; font-size: 11px; cursor: pointer; opacity: 0.35; }
+.msg-bubble:hover .msg-del, .msg-del:focus-visible { opacity: 1; }
+.conv-note { padding: 9px 16px; font-size: 12px; color: var(--gold); background: rgba(129,140,248,0.1); border-bottom: 1px solid var(--border); }
 body.light .msg-ai { background: #17181a; color: #fff; }
 
 .conv-reply { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
@@ -873,6 +879,8 @@ body.light .ag-icon { background: #f1f2f4; }
             ربط مع فيسبوك
           </button>
         </div>
+
+        <div class="fb-connect-sub" style="margin-top:10px"><b>إذن لازم تعطيه بنفسك:</b> فيسبوك رح يسألك إذا بتسمح لبصيرة تدير أصول نشاطك التجاري، يعني الصفحات وحسابات إنستغرام اللي بتختارها. وافق عليه صراحةً، لأنه بصيرة بتحتاجه عشان تلاقي صفحتك وحسابك وتربطهم. وبتقدر تلغيه بأي وقت من إعدادات فيسبوك.</div>
 
         <div id="chList" style="margin-top:16px"></div>
 
@@ -1804,17 +1812,20 @@ function renderConvList() {
 async function openConversation(convId) {
   activeConvId = convId;
   renderConvList();
-  const conv = convCache.find(c => c.id === convId);
-  const cust = (conv && conv.customers) || {};
   const main = document.getElementById('convMain');
-  main.innerHTML = '<div class="conv-head"><span>' + (CH_ICON[cust.channel_type] || CH_ICON.manual) + '</span>' +
-    '<span class="ch-name">' + esc(cust.name || 'عميل') + '</span></div>' +
+  main.innerHTML = '<div class="conv-head" id="convHead"></div>' +
+    '<div class="conv-note" id="convNote">المحادثة عند موظف: بصيرة ما بترد فيها لحد ما ترجّعها، أو يمر يوم بدون رسائل.</div>' +
     '<div class="conv-msgs" id="convMsgs"><div class="conv-empty">جارٍ تحميل الرسائل...</div></div>' +
     '<div class="conv-reply"><input type="text" id="replyInput" placeholder="اكتب ردّك..."><button id="replyBtn">إرسال</button></div>';
 
   document.getElementById('replyBtn').addEventListener('click', sendReply);
   document.getElementById('replyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendReply(); });
   document.getElementById('replyInput').focus();
+  document.getElementById('convMsgs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-delmsg]');
+    if (b) deleteMessage(b.dataset.delmsg);
+  });
+  renderConvHead();
 
   try {
     const msgs = await BasiraAPI.conversations.messages(convId);
@@ -1824,6 +1835,44 @@ async function openConversation(convId) {
     if (activeConvId !== convId) return;
     document.getElementById('convMsgs').innerHTML = '<div class="conv-empty">تعذّر تحميل الرسائل: ' + e.message + '</div>';
   }
+}
+
+/* مين ماسك المحادثة؟ مفتوحة = بصيرة بترد. needs_human = عند موظف وبصيرة ساكتة فيها.
+   الزر بس لإنستغرام وماسنجر، لأن الرد من اللوحة بيوصل لهم بس. */
+function renderConvHead() {
+  const conv = convCache.find(c => c.id === activeConvId) || {};
+  const cust = conv.customers || {};
+  const human = conv.status === 'needs_human';
+  const canReply = ['instagram', 'facebook', 'messenger'].includes(cust.channel_type);
+  document.getElementById('convHead').innerHTML = '<span>' + (CH_ICON[cust.channel_type] || CH_ICON.manual) + '</span>' +
+    '<span class="ch-name">' + esc(cust.name || 'عميل') + '</span>' +
+    (canReply ? '<button class="btn-sm" id="handBtn">' + (human ? '✨ رجّعها لبصيرة' : '✋ استلم المحادثة') + '</button>' : '');
+  document.getElementById('convNote').style.display = human ? '' : 'none';
+  if (canReply) document.getElementById('handBtn').addEventListener('click', () => setHuman(!human));
+}
+
+async function setHuman(human) {
+  const conv = convCache.find(c => c.id === activeConvId);
+  const status = human ? 'needs_human' : 'open';
+  try {
+    await BasiraAPI.conversations.setStatus(conv.id, status);
+    conv.status = status;
+    renderConvList();
+    if (conv.id === activeConvId) renderConvHead();
+  } catch (e) { showErr('تعذّر تغيير الحالة: ' + e.message); }
+}
+
+/* نوع الرسالة (msg_type) اللي مش كلام ← كيف بتبيّن. المحتوى رابط */
+const MSG_MEDIA = { video: '🎬 فيديو', audio: '🎤 رسالة صوتية', file: '📎 ملف', share: '🔗 منشور أو ستوري' };
+function messageBody(m) {
+  const url = /^https:\/\//.test(m.content || '') ? esc(m.content) : '';
+  const link = (inner) => url ? '<a class="msg-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>' : inner;
+  if (m.msg_type === 'unsent') return '<div class="msg-gone">🚫 الزبون سحب هالرسالة</div>';
+  if (m.msg_type === 'image') return link('<img class="msg-img" src="' + url + '" alt="' + (m.sender === 'customer' ? 'صورة من العميل' : 'صورة المنتج') + '">');
+  if (m.msg_type === 'image_failed') return '<div>⚠️ الصورة ما وصلت للعميل</div><div class="msg-meta" dir="ltr">' + esc(m.content) + '</div>';
+  if (m.msg_type === 'other') return '<div class="msg-gone">📎 مرفق ما بينعرض هون. افتح المحادثة من إنستغرام أو ماسنجر</div>';
+  if (MSG_MEDIA[m.msg_type]) return link(MSG_MEDIA[m.msg_type]);
+  return esc(m.content || '');
 }
 
 function renderMessages(msgs, keepPlace = false) {
@@ -1839,10 +1888,21 @@ function renderMessages(msgs, keepPlace = false) {
   box.innerHTML = msgs.map(m => {
     const cls = m.sender === 'customer' ? 'msg-customer' : (m.sender === 'ai' ? 'msg-ai' : 'msg-human');
     const t = new Date(m.created_at).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
-    return '<div class="msg-bubble ' + cls + '">' + esc(m.content || '') +
-      '<div class="msg-meta"><span class="msg-sender-tag">' + (tag[m.sender] || '') + '</span> · ' + t + '</div></div>';
+    return '<div class="msg-bubble ' + cls + '">' + messageBody(m) +
+      '<div class="msg-meta"><span class="msg-sender-tag">' + (tag[m.sender] || '') + '</span> · ' + t +
+      '<button class="msg-del" data-delmsg="' + m.id + '" title="حذف من بصيرة" aria-label="حذف من بصيرة">🗑️</button></div></div>';
   }).join('');
   box.scrollTop = keepPlace ? top : box.scrollHeight;
+}
+
+const deletedMsgs = new Set(); /* عشان التحديث التلقائي ما يرجّع رسالة انحذفت وهو عم يحمّل */
+async function deleteMessage(id) {
+  if (!confirm('حذف هالرسالة من بصيرة؟ بتنمسح من هون نهائياً، وبتضل بمحادثة الزبون.')) return;
+  try {
+    await BasiraAPI.conversations.deleteMessage(id);
+    deletedMsgs.add(id);
+    if (openMsgsOf === activeConvId) renderMessages(openMsgs.filter(m => m.id !== id), true);
+  } catch (e) { showErr('تعذّر الحذف: ' + e.message); }
 }
 
 async function sendReply() {
@@ -1892,17 +1952,19 @@ function mergeConversations(rows) {
   if (!changed) return;
   convCache.sort((a, b) => new Date(b.last_msg_at) - new Date(a.last_msg_at));
   renderConvList();
+  if (rows.some(r => r.id === activeConvId)) renderConvHead(); /* بصيرة حوّلتها لموظف وهي مفتوحة قدامه */
   document.getElementById('kpiConvs').textContent = convCache.length;
 }
 
 function mergeMessages(rows) {
-  const known = new Set(openMsgs.map(m => m.id));
-  const fresh = rows.filter(m => !known.has(m.id));
+  const byId = new Map(openMsgs.map(m => [m.id, m]));
+  const fresh = rows.filter(m => !deletedMsgs.has(m.id) && JSON.stringify(byId.get(m.id)) !== JSON.stringify(m));
   if (!fresh.length) return;
+  fresh.forEach(m => byId.set(m.id, m)); /* جديدة، أو انسحبت بعد ما عرضناها */
   /* إذا طالع لفوق يقرا رسائل قديمة، ما بننزّله غصب عنه */
   const box = document.getElementById('convMsgs');
   const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  const all = openMsgs.concat(fresh).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  const all = [...byId.values()].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   renderMessages(all, !atEnd);
 }
 
@@ -1980,7 +2042,8 @@ function renderChannels() {
     return '<div class="ch-row">' +
       '<div class="ch-logo">' + (CH_ICON[c.type] || '') + '</div>' +
       '<div class="ch-info"><div class="ch-type">' + lbl.ar + '</div>' +
-      '<div class="ch-handle">' + esc(c.handle || c.page_id || '—') + '</div></div>' +
+      '<div class="ch-handle">' + esc(c.handle || c.page_id || '—') +
+        (c.handle && ['instagram', 'messenger'].includes(c.type) ? ' · ID: ' + esc(c.page_id) : '') + '</div></div>' +
       '<span class="ch-toggle ' + (c.is_active ? 'on' : '') + '" data-toggle="' + c.id + '">' + (c.is_active ? '● مفعّلة' : '○ موقوفة') + '</span>' +
       '<button class="btn-sm danger" data-delch="' + c.id + '">حذف</button>' +
       '</div>';
