@@ -232,7 +232,10 @@ async function exchangeCode(code) {
     const data = await res.json();
     if (data.ok) {
       const count = (data.connected || []).length;
-      showOk('تمّ الربط بنجاح! ✅ ربطنا ' + count + ' قناة. بصيرة جاهزة تستقبل رسائل عملائك.');
+      /* الصفحة ممكن تنربط وما تشترك باستقبال الرسائل: بتبيّن فعّالة والبوت ما بيوصله إشي */
+      const deaf = (data.connected || []).filter(c => c.subscribed === false).map(c => c.handle).join(' + ');
+      if (deaf) showErr('انربطت، بس فيسبوك ما فعّل وصول الرسائل على: ' + deaf + '. اكبس «ربط مع فيسبوك» كمان مرة.');
+      else showOk('تمّ الربط بنجاح! ✅ ربطنا ' + count + ' قناة. بصيرة جاهزة تستقبل رسائل عملائك.');
     } else {
       const msg = data.message || data.error || 'خطأ غير معروف';
       showErr('تعذّر الربط: ' + msg + (data.detail ? ' — ' + JSON.stringify(data.detail) : ''));

@@ -360,6 +360,7 @@
     [/^أهلاً (.+?)! 👋$/, 'Welcome, $1! 👋'],
     [/^أهلاً (.+?)! جارٍ تحويلك\.\.\.$/, 'Welcome, $1! Redirecting...'],
     [/^مربوط \((\d+) قناة\)$/, 'Connected ($1 channels)'],
+    [/^انربطت، بس فيسبوك ما فعّل وصول الرسائل على: (.*)\. اكبس «ربط مع فيسبوك» كمان مرة\.$/, 'Connected, but Facebook did not turn on messages for: $1. Click “Connect with Facebook” again.'],
     [/^تمّ الربط بنجاح! ✅ ربطنا (\d+) قناة\. بصيرة جاهزة تستقبل رسائل عملائك\.$/, 'Connected! ✅ $1 channels linked. Basira is ready to receive your customers’ messages.'],
     [/^(.+?) · ID: (.*)$/, function (m, a, b) { return tr(a) + ' · ID: ' + b; }],
     [/^إجمالي: (\d+) قطعة$/, 'Total: $1 pcs'],

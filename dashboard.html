@@ -220,6 +220,9 @@ body {
 .btn-sm:hover { color: var(--text); border-color: var(--border-gold); }
 .btn-sm.danger { color: #ffb0b8; }
 .btn-sm.danger:hover { border-color: rgba(224,107,122,0.5); }
+/* المحادثة عند موظف: رجوعها لبصيرة هو الزر اللي لازم يبيّن */
+.btn-sm.hand, .btn-sm.hand:hover { background: linear-gradient(135deg, var(--purple), var(--rose)); border-color: transparent; color: #fff; padding: 9px 16px; font-size: 13px; }
+body.light .btn-sm.hand { background: #17181a; }
 
 .empty-state { text-align: center; padding: 50px 20px; color: var(--dim2); font-size: 14px; line-height: 2; grid-column: 1 / -1; }
 
@@ -337,7 +340,7 @@ body {
 .conv-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
 .conv-head .ch-name { font-weight: 800; font-size: 15px; flex: 1; }
 .conv-msgs { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; }
-.msg-bubble { max-width: 72%; padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.6; position: relative; }
+.msg-bubble { max-width: 72%; padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.6; position: relative; white-space: pre-line; }
 .msg-customer { align-self: flex-start; background: var(--panel2); border: 1px solid var(--border); border-bottom-inline-start-radius: 4px; }
 .msg-ai { align-self: flex-end; background: linear-gradient(135deg, rgba(79,70,229,0.5), rgba(99,102,241,0.35)); border-bottom-inline-end-radius: 4px; }
 .msg-human { align-self: flex-end; background: rgba(79,199,155,0.16); border: 1px solid rgba(79,199,155,0.3); border-bottom-inline-end-radius: 4px; }
@@ -1846,7 +1849,7 @@ function renderConvHead() {
   const canReply = ['instagram', 'facebook', 'messenger'].includes(cust.channel_type);
   document.getElementById('convHead').innerHTML = '<span>' + (CH_ICON[cust.channel_type] || CH_ICON.manual) + '</span>' +
     '<span class="ch-name">' + esc(cust.name || 'عميل') + '</span>' +
-    (canReply ? '<button class="btn-sm" id="handBtn">' + (human ? '✨ رجّعها لبصيرة' : '✋ استلم المحادثة') + '</button>' : '');
+    (canReply ? '<button class="btn-sm' + (human ? ' hand' : '') + '" id="handBtn">' + (human ? '✨ رجّعها لبصيرة' : '✋ استلم المحادثة') + '</button>' : '');
   document.getElementById('convNote').style.display = human ? '' : 'none';
   if (canReply) document.getElementById('handBtn').addEventListener('click', () => setHuman(!human));
 }
@@ -2180,7 +2183,10 @@ async function handleFbReturn() {
     const data = await res.json();
     if (data.ok) {
       const count = (data.connected || []).length;
-      fbMsg('ok', 'تمّ الربط بنجاح! ✅ ربطنا ' + count + ' قناة. بصيرة جاهزة تستقبل رسائل عملائك.');
+      /* الصفحة ممكن تنربط وما تشترك باستقبال الرسائل: بتبيّن فعّالة والبوت ما بيوصله إشي */
+      const deaf = (data.connected || []).filter(c => c.subscribed === false).map(c => c.handle).join(' + ');
+      if (deaf) fbMsg('err', 'انربطت، بس فيسبوك ما فعّل وصول الرسائل على: ' + deaf + '. اكبس «ربط مع فيسبوك» كمان مرة.');
+      else fbMsg('ok', 'تمّ الربط بنجاح! ✅ ربطنا ' + count + ' قناة. بصيرة جاهزة تستقبل رسائل عملائك.');
       if (chLoaded) await loadSettings();
     } else {
       const msg = data.message || data.error || 'خطأ غير معروف';
